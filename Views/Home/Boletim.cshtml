@@ -1,0 +1,68 @@
+@{
+    ViewData["Title"] = "Boletim";
+    var disciplinas = ViewBag.Disciplinas as List<string> ?? new List<string>();
+    var notas = ViewBag.Notas as List<decimal> ?? new List<decimal>();
+    decimal somaNotas = 0m;
+}
+
+<h1>Boletim de Notas</h1>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Disciplina</th>
+            <th>Nota</th>
+            <th>Status</th>
+            <th>Conceito</th>
+        </tr>
+    </thead>
+    <tbody>
+        @for (var i = 0; i < disciplinas.Count && i < notas.Count; i++)
+        {
+            var disciplina = disciplinas[i];
+            var nota = notas[i];
+            somaNotas += nota;
+            var status = nota >= 5m ? "Aprovado" : "Reprovado";
+            var statusClass = nota >= 5m ? "text-success" : "text-danger";
+            var conceito = "D";
+
+            switch (nota)
+            {
+                case var n when n >= 9m:
+                    conceito = "A";
+                    break;
+                case var n when n >= 7m:
+                    conceito = "B";
+                    break;
+                case var n when n >= 5m:
+                    conceito = "C";
+                    break;
+                default:
+                    conceito = "D";
+                    break;
+            }
+        <tr>
+            <td>@disciplina</td>
+            <td>@nota.ToString("0.0")</td>
+            <td class="@statusClass">@status</td>
+            <td>@conceito</td>
+        </tr>
+        }
+    </tbody>
+    <tfoot>
+        <tr>
+            <th colspan="3">Média Geral</th>
+            <th>
+                @if (notas.Count > 0)
+                {
+                    var media = somaNotas / notas.Count;
+                    @media.ToString("0.00")
+                }
+                else
+                {
+                    @("N/A")
+                }
+            </th>
+        </tr>
+    </tfoot>
+</table>
